@@ -157,6 +157,45 @@ body.selecting .tick { display: grid; }
 .toast.err { background: var(--danger); }
 body.bulk-open .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 
+/* ---------- Mode tri (swipe) : une pièce à la fois, plein écran ---------- */
+.swipe { position: fixed; inset: 0; z-index: 50; background: var(--void); display: none; flex-direction: column; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
+.swipe.open { display: flex; }
+.sw-head { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.sw-head .left { margin-right: auto; display: grid; gap: 2px; }
+.sw-head .left b { font-family: var(--serif); font-weight: 400; font-size: 20px; }
+.sw-bar { height: 2px; background: var(--line); }
+.sw-bar i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+.sw-stage { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; padding: 12px 14px 0; overflow: hidden; }
+.sw-card { position: relative; width: min(520px, 100%); height: 100%; display: flex; flex-direction: column; background: var(--void-alt); border: 1px solid var(--line); touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; will-change: transform; }
+.sw-card.fly { transition: transform .22s ease-in, opacity .22s; }
+.sw-card.back { transition: transform .2s ease-out; }
+.sw-ph { position: relative; flex: 1; min-height: 0; background: var(--void); display: grid; place-items: center; overflow: hidden; }
+.sw-ph img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.sw-info { padding: 10px 14px 12px; display: grid; gap: 3px; }
+.sw-info h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 21px; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sw-info .line { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.sw-info a { color: var(--accent); text-decoration: none; }
+.sw-tag { position: absolute; top: 18px; padding: 6px 12px; font-family: var(--mono); font-size: 15px; letter-spacing: .12em; border: 2px solid; opacity: 0; pointer-events: none; background: color-mix(in srgb, var(--void) 70%, transparent); }
+.sw-tag.keep { left: 16px; color: var(--ok); transform: rotate(-8deg); }
+.sw-tag.out { right: 16px; color: var(--danger); transform: rotate(8deg); }
+.sw-tag.ap { left: 50%; transform: translateX(-50%); color: var(--accent); }
+.sw-badge { position: absolute; left: 10px; bottom: 10px; font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; padding: 3px 7px; background: var(--void); border: 1px solid var(--line-strong); }
+.sw-cats { padding: 10px 14px 0; display: grid; gap: 6px; width: min(548px, 100%); margin: 0 auto; }
+.sw-cats .row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.sw-cats .row::-webkit-scrollbar { display: none; }
+.sw-cats .chip { padding: 7px 13px; }
+.sw-cats.need .row:last-child .chip:not([aria-pressed="true"]) { border-color: var(--accent); color: var(--ink); }
+.sw-acts { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; padding: 12px 14px 14px; width: min(548px, 100%); margin: 0 auto; }
+.sw-acts .btn { padding: 15px 10px; font-size: 12px; }
+.sw-acts .out { border-color: color-mix(in srgb, var(--danger) 60%, transparent); color: var(--danger); }
+.sw-acts .keep { background: var(--ok); border-color: var(--ok); color: var(--void); }
+.sw-acts .mid { display: flex; gap: 8px; }
+.sw-acts kbd { font-family: var(--mono); font-size: 10px; opacity: .6; margin-left: 6px; }
+.swipe.open ~ .toast { bottom: auto; top: calc(64px + env(safe-area-inset-top, 0px)); transform: translate(-50%, -10px); }
+.swipe.open ~ .toast.show { transform: translate(-50%, 0); }
+.sw-done { text-align: center; font-family: var(--serif); font-size: 24px; color: var(--ink-soft); padding: 40px 20px; }
+@media (max-width: 640px) { .sw-acts kbd { display: none; } .sw-info h2 { font-size: 18px; } }
+
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 @media (max-width: 640px) {
   :root { --card-min: 140px; }
@@ -185,7 +224,7 @@ body.bulk-open .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
     <div class="tools">
       <span class="status" id="status">—</span>
       <button class="btn" id="btn-refresh" title="Recharger depuis le Sheet">Actualiser</button>
-      <button class="btn" id="btn-triage" title="Trier les nouveaux favoris un par un">Trier</button>
+      <button class="btn solid" id="btn-triage" title="Trier une pièce à la fois (swipe)">Trier</button>
       <button class="btn" id="btn-select" aria-pressed="false">Sélection</button>
       <button class="btn" id="btn-density" title="Taille des vignettes">Vignettes M</button>
     </div>
@@ -193,9 +232,7 @@ body.bulk-open .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
   <div class="row2">
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" data-tab="all" aria-selected="true">Tout<b id="n-all"></b></button>
-      <button class="tab" role="tab" data-tab="nofolder" aria-selected="false">Sans dossier<b id="n-nofolder"></b></button>
-      <button class="tab" role="tab" data-tab="todo" aria-selected="false">À trier<b id="n-todo"></b></button>
-      <button class="tab" role="tab" data-tab="nocat" aria-selected="false">À classer<b id="n-nocat"></b></button>
+      <button class="tab" role="tab" data-tab="inbox" aria-selected="false">À traiter<b id="n-inbox"></b></button>
       <button class="tab" role="tab" data-tab="sold" aria-selected="false">Vendues<b id="n-sold"></b></button>
       <button class="tab" role="tab" data-tab="out" aria-selected="false">Écartées<b id="n-out"></b></button>
       <span id="folder-tabs" class="folder-tabs"></span>
@@ -243,6 +280,22 @@ body.bulk-open .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
   <select id="bulk-cat" aria-label="Changer la catégorie"></select>
   <button class="btn" id="bulk-all">Tout sélectionner</button>
   <button class="btn" id="bulk-clear">Vider</button>
+</div>
+
+<div class="swipe" id="swipe" aria-hidden="true" aria-label="Tri pièce par pièce">
+  <div class="sw-head">
+    <div class="left"><b id="sw-left">—</b><span class="mono soft" id="sw-sub"></span></div>
+    <button class="btn" id="sw-undo" title="Annuler la dernière décision (Z)" disabled>↶ Annuler</button>
+    <button class="btn" id="sw-close" title="Fermer (Échap)">Fermer</button>
+  </div>
+  <div class="sw-bar"><i id="sw-bar"></i></div>
+  <div class="sw-stage" id="sw-stage"></div>
+  <div class="sw-cats" id="sw-cats"></div>
+  <div class="sw-acts">
+    <button class="btn out" id="sw-out">✕ Écarter<kbd>←</kbd></button>
+    <div class="mid"><button class="btn" id="sw-ap" title="Garder + dossier A+P (↑)">A+P<kbd>↑</kbd></button><button class="btn" id="sw-skip" title="Plus tard (↓)">Plus tard<kbd>↓</kbd></button></div>
+    <button class="btn keep" id="sw-keep">Garder ✓<kbd>→</kbd></button>
+  </div>
 </div>
 
 <div class="toast" id="toast" role="status"></div>
@@ -337,6 +390,9 @@ function isCategorized(f) {
 // (masqué), 'Gardée' = vendue mais gardée pour l'image (visible), 'Écartée' = pas pour moi (masquée).
 const stat = f => { const v = norm(f.Status).trim(); return v === 'a trier' ? 'todo' : v === 'vendu' ? 'sold' : v === 'gardee' ? 'kept' : v === 'ecartee' ? 'out' : ''; };
 const HIDDEN_TABS = { sold: 'sold', out: 'out' };
+// « À traiter » = tout ce qui attend une décision : nouveau favori OU catégorie incomplète.
+// (Remplace les anciens onglets Sans dossier / À trier / À classer, qui se recoupaient.)
+const needsWork = f => { const st = stat(f); return st === 'todo' || ((st === '' || st === 'kept') && !isCategorized(f)); };
 
 // Recherche multilingue : Vinted mélange FR / EN / IT / ES / NL / DE.
 const SYN = [
@@ -374,7 +430,7 @@ const S = {
   folders: [],         // { id, name, type }
   hasEra: false, hasUniverse: false,
   sort: prefs.sort || 'new',
-  tab: prefs.tab || 'all', q: '', cat: '', sub: '', folder: prefs.folder || '', account: '', era: '', universe: '',
+  tab: ['todo', 'nocat', 'nofolder'].includes(prefs.tab) ? 'inbox' : (prefs.tab || 'all'), q: '', cat: '', sub: '', folder: prefs.folder || '', account: '', era: '', universe: '',
   view: [], shown: 0,
   selecting: false, selected: new Set(),
   open: -1,            // index dans S.view de la fiche ouverte
@@ -488,6 +544,7 @@ async function refresh() {
     const keepOpen = S.open >= 0 ? S.view[S.open]?.f.find_id : null;
     ingest(p.records || [], d.records || []);
     persist();
+    if (SW.isOpen) SW.remap();
     renderAll();
     if (keepOpen) { const i = S.view.findIndex(x => x.f.find_id === keepOpen); if (i >= 0) openSheet(i); else closeSheet(); }
     setStatus('À jour ' + ago(Date.now()));
@@ -510,9 +567,7 @@ function baseFiltered(skip) {
     const f = p.f;
     const st = stat(f);
     if (HIDDEN_TABS[S.tab] ? st !== HIDDEN_TABS[S.tab] : (st === 'sold' || st === 'out')) return false;
-    if (S.tab === 'todo' && st !== 'todo') return false;
-    if (S.tab === 'nofolder' && folderIds(f).length) return false;
-    if (S.tab === 'nocat' && isCategorized(f)) return false;
+    if (S.tab === 'inbox' && !needsWork(f)) return false;
     if (S.folder && !folderIds(f).includes(S.folder)) return false;
     if (S.account && String(f.Vinted_Account || '') !== S.account) return false;
     if (S.era && String(f.Era || '') !== S.era) return false;
@@ -585,14 +640,13 @@ function renderCounts() {
   const all = S.pieces.length;
   $('total').textContent = `${all.toLocaleString('fr-FR')} pièces`;
   $('n-all').textContent = all;
-  $('n-nofolder').textContent = S.pieces.filter(p => !folderIds(p.f).length && !['sold', 'out'].includes(stat(p.f))).length;
   const visible = S.pieces.filter(p => !['sold', 'out'].includes(stat(p.f)));
   $('n-all').textContent = visible.length;
-  $('n-nocat').textContent = visible.filter(p => !isCategorized(p.f)).length;
-  $('n-todo').textContent = S.pieces.filter(p => stat(p.f) === 'todo').length;
+  const inbox = visible.filter(p => needsWork(p.f)).length;
+  $('n-inbox').textContent = inbox;
   $('n-sold').textContent = S.pieces.filter(p => stat(p.f) === 'sold').length;
   $('n-out').textContent = S.pieces.filter(p => stat(p.f) === 'out').length;
-  $('btn-triage').textContent = `Trier${$('n-todo').textContent !== '0' ? ' · ' + $('n-todo').textContent : ''}`;
+  $('btn-triage').textContent = inbox ? `Trier · ${inbox.toLocaleString('fr-FR')}` : 'Trier ✓';
   // Dossiers en onglets : un geste pour ouvrir A+P, Vestiaire… (cumulable avec Tout / Sans dossier / À classer)
   $('folder-tabs').innerHTML = S.folders.map(d =>
     `<button class="tab folder" data-folder-tab="${esc(d.id)}" aria-selected="${S.folder === d.id}">${esc(d.name)}<b>${S.pieces.filter(p => folderIds(p.f).includes(d.id)).length}</b></button>`).join('');
@@ -806,7 +860,7 @@ function statusButtons(f) {
 // Change le statut ; dans les onglets À trier / Vendues / Écartées la pièce quitte la liste :
 // on passe directement à la suivante (tri à la chaîne).
 async function setStatusOf(p, value) {
-  const leaves = S.tab === 'todo' || HIDDEN_TABS[S.tab] || value === 'Écartée' || value === 'Vendu';
+  const leaves = S.tab === 'inbox' || HIDDEN_TABS[S.tab] || value === 'Écartée' || value === 'Vendu';
   const ok = await patch(p, { Status: value });
   if (!ok) return;
   toast({ '': 'Gardée', 'Écartée': 'Écartée', 'Gardée': 'Gardée pour l\'image', 'Vendu': 'Masquée' }[value] || 'OK');
@@ -841,7 +895,7 @@ async function onSheetClick(e) {
     if (ok) {
       renderSheet(); rerenderCard(S.open); renderCounts(); renderChips();
       // Classement terminé dans l'onglet "À classer" : on passe directement à la suivante.
-      if (S.tab === 'nocat' && isCategorized(p.f)) toast('Classée');
+      if (S.tab === 'inbox' && isCategorized(p.f)) toast('Classée');
     } else renderSheet();
     return;
   }
@@ -987,6 +1041,7 @@ $('scrim').addEventListener('click', closeSheet);
 $('sheet-prev').addEventListener('click', () => openSheet(S.open - 1));
 $('sheet-next').addEventListener('click', () => openSheet(S.open + 1));
 document.addEventListener('keydown', e => {
+  if (SW.isOpen) { SW.key(e); return; }
   if (e.target.matches('input, select, textarea')) {
     if (e.key === 'Escape') e.target.blur();
     return;
@@ -1039,12 +1094,7 @@ $('f-sort').addEventListener('change', () => { S.sort = $('f-sort').value; prefs
 $('f-sort').classList.toggle('on', S.sort !== 'new');
 $('btn-refresh').addEventListener('click', refresh);
 $('btn-select').addEventListener('click', () => setSelecting(!S.selecting));
-$('btn-triage').addEventListener('click', () => {
-  S.tab = 'todo'; S.folder = ''; S.cat = ''; S.sub = '';
-  prefs.tab = S.tab; prefs.folder = ''; savePrefs();
-  renderAll();
-  if (S.view.length) openSheet(0); else toast('Rien à trier : les nouveaux favoris arrivent ici tout seuls.');
-});
+$('btn-triage').addEventListener('click', () => SW.open());
 $('btn-density').addEventListener('click', () => {
   prefs.density = DENS[(DENS.indexOf(prefs.density || 'm') + 1) % 3]; savePrefs(); applyDensity();
 });
@@ -1070,6 +1120,207 @@ $('bulk-cat').addEventListener('change', async () => {
   await bulkApply(() => ({ Category: c, Subcategory: s, 'Sub-Subcategory': '' }), `${c} › ${s}`);
 });
 
+// ---------- Mode tri (swipe) ----------
+// Une pièce à la fois. Droite = garder, gauche = écarter, haut = A+P, bas = plus tard.
+// Si la catégorie est incomplète, on la choisit en 2-3 touches et la pièce part toute seule.
+// Les écritures partent en file (une à la fois) pendant qu'on continue : rien n'attend Apps Script.
+const SW = {
+  q: [], done: 0, total: 0, draft: null, needCat: false, undo: [], chain: Promise.resolve(), pending: 0, busy: false,
+  get isOpen() { return $('swipe').classList.contains('open'); },
+  apFolder() { return S.folders.find(d => norm(d.name).replace(/\s/g, '') === 'a+p'); },
+  build() {
+    const list = S.pieces.filter(p => needsWork(p.f));
+    // D'abord les nouveaux favoris (décision garder/écarter), puis ceux à classer ; les plus récents en premier.
+    list.sort((a, b) => (stat(b.f) === 'todo') - (stat(a.f) === 'todo') || b.row - a.row);
+    return list;
+  },
+  open() {
+    if (!S.pieces.length) { toast('Archive pas encore chargée'); return; }
+    closeSheet();
+    this.q = this.build(); this.total = this.q.length; this.done = 0; this.undo = [];
+    $('swipe').classList.add('open'); $('swipe').setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    this.show();
+  },
+  close() {
+    $('swipe').classList.remove('open'); $('swipe').setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    renderAll();
+  },
+  cur() { return this.q[0]; },
+  // Après une relecture du Sheet : la file pointe vers les nouvelles fiches (la pièce affichée ne bouge pas).
+  remap() {
+    const m = new Map(S.pieces.map(p => [p.f.find_id, p]));
+    const first = this.cur();
+    this.q = this.q.map(p => m.get(p.f.find_id)).filter(p => p && needsWork(p.f));
+    if (this.cur() !== first && !(first && this.cur() && this.cur().f.find_id === first.f.find_id)) this.show(); else this.head();
+  },
+  head() {
+    const n = this.q.length;
+    $('sw-left').textContent = n ? `${n.toLocaleString('fr-FR')} à traiter` : 'Tout est trié';
+    const todo = this.q.filter(p => stat(p.f) === 'todo').length;
+    $('sw-sub').textContent = [`${this.done} faite${this.done > 1 ? 's' : ''}`, todo ? `${todo} nouveaux favoris` : '', this.pending ? `envoi ${this.pending}…` : ''].filter(Boolean).join(' · ');
+    $('sw-bar').style.width = this.total ? `${Math.min(100, this.done / this.total * 100)}%` : '100%';
+    $('sw-undo').disabled = !this.undo.length;
+    $('sw-ap').classList.toggle('hidden', !this.apFolder());
+  },
+  show() {
+    const p = this.cur();
+    this.needCat = false;
+    this.head();
+    if (!p) {
+      $('sw-stage').innerHTML = '<div class="sw-done">Tout est trié ✓<br><span class="mono soft">les nouveaux favoris arriveront ici tout seuls</span></div>';
+      $('sw-cats').innerHTML = '';
+      return;
+    }
+    const f = p.f;
+    this.draft = { Category: f.Category || '', Subcategory: f.Subcategory || '', 'Sub-Subcategory': f['Sub-Subcategory'] || '' };
+    const st = stat(f);
+    $('sw-stage').innerHTML = `
+      <div class="sw-card" id="sw-card">
+        <div class="sw-ph">${f.Images_Link ? `<img src="${esc(img(f.Images_Link, 1000))}" alt="" draggable="false">` : '<span class="mono soft">sans photo</span>'}
+          <span class="sw-badge">${st === 'todo' ? 'nouveau favori' : 'à classer'}</span>
+          <span class="sw-tag keep" data-tag="keep">GARDER</span><span class="sw-tag out" data-tag="out">ÉCARTER</span><span class="sw-tag ap" data-tag="ap">A+P</span>
+        </div>
+        <div class="sw-info">
+          <span class="mono soft">${esc(f.Brand || '—')}</span>
+          <h2>${esc(f.Title || f.find_id)}</h2>
+          <div class="line mono soft">${f.Price ? `<span>${esc(f.Price)} €</span>` : ''}${f.Size ? `<span>${esc(f.Size)}</span>` : ''}${f.Vinted_Account ? `<span>${esc(f.Vinted_Account)}</span>` : ''}${f.Vinted_Link ? `<a href="${esc(f.Vinted_Link)}" target="_blank" rel="noopener">Vinted ↗</a>` : ''}</div>
+        </div>
+      </div>`;
+    this.renderCats();
+    this.bindDrag();
+    // Photos suivantes chargées d'avance : pas d'attente entre deux pièces.
+    this.q.slice(1, 4).forEach(x => { if (x.f.Images_Link) new Image().src = img(x.f.Images_Link, 1000); });
+  },
+  renderCats() {
+    const d = this.draft, subs = d.Category ? subsOf(d.Category) : [], subsubs = d.Category && d.Subcategory ? subsubsOf(d.Category, d.Subcategory) : [];
+    const row = (lvl, items, v) => `<div class="row" data-level="${lvl}">${items.map(x => `<button class="chip" data-v="${esc(x)}" aria-pressed="${v === x}">${esc(x)}</button>`).join('')}</div>`;
+    $('sw-cats').innerHTML = row(0, CATS, d.Category) + (subs.length ? row(1, subs, d.Subcategory) : '') + (subsubs.length ? row(2, subsubs, d['Sub-Subcategory']) : '');
+    $('sw-cats').classList.toggle('need', this.needCat);
+    // Le choix en cours reste visible (rangées qui défilent sur téléphone).
+    $('sw-cats').querySelectorAll('.row').forEach(r => r.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' }));
+  },
+  pickCat(level, v) {
+    const d = this.draft;
+    if (level === 0) Object.assign(d, { Category: v, Subcategory: '', 'Sub-Subcategory': '' });
+    if (level === 1) Object.assign(d, { Subcategory: v, 'Sub-Subcategory': '' });
+    if (level === 2) d['Sub-Subcategory'] = v;
+    const p = this.cur();
+    // Catégorie complète : la pièce part toute seule si on attendait la catégorie, ou si c'était une pièce « à classer ».
+    if (isCategorized(d) && (this.needCat || stat(p.f) !== 'todo')) { this.decide(this.needCat === 'ap' ? 'ap' : 'keep'); return; }
+    this.renderCats();
+  },
+  catChanges(p) {
+    const d = this.draft, out = {};
+    for (const k in d) if ((p.f[k] || '') !== d[k]) out[k] = d[k];
+    return out;
+  },
+  decide(kind) {
+    const p = this.cur();
+    if (!p || this.busy) return;
+    const st = stat(p.f);
+    let fields;
+    if (kind === 'skip') { this.q.push(this.q.shift()); this.fly('down'); return; }
+    if (kind === 'out') fields = { Status: 'Écartée' };
+    if (kind === 'keep' || kind === 'ap') {
+      if (!isCategorized(this.draft)) { this.needCat = kind; this.renderCats(); this.spring(); toast('Choisis la catégorie : la pièce part toute seule après'); return; }
+      fields = { ...this.catChanges(p) };
+      if (st === 'todo') fields.Status = '';
+      if (kind === 'ap') { const ap = this.apFolder(); if (ap && !folderIds(p.f).includes(ap.id)) fields.Folders = [...folderIds(p.f), ap.id].join(','); }
+    }
+    const before = {}; for (const k in fields) before[k] = p.f[k] == null ? '' : p.f[k];
+    if (Object.keys(fields).length) { Object.assign(p.f, fields); this.send(p, fields, before); }
+    this.undo.push({ p, before, kind });
+    if (this.undo.length > 50) this.undo.shift();
+    this.q.shift(); this.done++;
+    this.fly(kind === 'out' ? 'left' : kind === 'ap' ? 'up' : 'right');
+    toast({ out: 'Écartée', keep: 'Gardée', ap: 'Ajoutée à A+P' }[kind]);
+  },
+  send(p, fields, before) {
+    this.pending++; this.head();
+    this.chain = this.chain
+      .then(() => apiPost('updatePiece', { rowIndex: p.row, fields }))
+      .then(() => persist(), e => {
+        // Échec : on remet la pièce comme avant et en tête de file, rien ne se perd.
+        Object.assign(p.f, before);
+        if (!this.q.includes(p)) { this.q.unshift(p); this.done = Math.max(0, this.done - 1); if (this.isOpen) this.show(); }
+        toast(`Pas enregistré (${e.message}) : la pièce revient`, true);
+      })
+      .finally(() => { this.pending--; if (this.isOpen) this.head(); else renderCounts(); });
+  },
+  back() {
+    const u = this.undo.pop();
+    if (!u) return;
+    const { p, before } = u;
+    if (Object.keys(before).length) { const now = {}; for (const k in before) now[k] = p.f[k]; Object.assign(p.f, before); this.send(p, before, now); }
+    this.q = this.q.filter(x => x !== p); this.q.unshift(p); this.done = Math.max(0, this.done - 1);
+    this.show(); toast('Annulé');
+  },
+  fly(dir) {
+    const c = $('sw-card');
+    if (!c) return this.show();
+    this.busy = true;
+    const W = innerWidth, H = innerHeight;
+    const t = { left: `translate(${-W}px, 40px) rotate(-18deg)`, right: `translate(${W}px, 40px) rotate(18deg)`, up: `translate(0, ${-H}px)`, down: `translate(0, ${H}px)` }[dir];
+    c.classList.add('fly'); c.style.transform = t; c.style.opacity = '0';
+    setTimeout(() => { this.busy = false; this.show(); }, 200);
+  },
+  spring() { const c = $('sw-card'); if (!c) return; c.classList.add('back'); c.style.transform = ''; c.querySelectorAll('.sw-tag').forEach(t => t.style.opacity = 0); setTimeout(() => c.classList.remove('back'), 220); },
+  bindDrag() {
+    const c = $('sw-card'); if (!c) return;
+    let x0, y0, dx = 0, dy = 0, on = false;
+    const tags = k => c.querySelector(`[data-tag="${k}"]`);
+    c.addEventListener('pointerdown', e => {
+      if (e.target.closest('a')) return;
+      on = true; x0 = e.clientX; y0 = e.clientY; dx = dy = 0; c.setPointerCapture(e.pointerId); c.style.cursor = 'grabbing';
+    });
+    c.addEventListener('pointermove', e => {
+      if (!on) return;
+      dx = e.clientX - x0; dy = e.clientY - y0;
+      c.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx / 18}deg)`;
+      const up = -dy > Math.abs(dx);
+      tags('keep').style.opacity = !up && dx > 0 ? Math.min(1, dx / 110) : 0;
+      tags('out').style.opacity = !up && dx < 0 ? Math.min(1, -dx / 110) : 0;
+      tags('ap').style.opacity = up && this.apFolder() ? Math.min(1, -dy / 110) : 0;
+    });
+    const end = () => {
+      if (!on) return; on = false; c.style.cursor = '';
+      const T = 100;
+      if (-dy > T && -dy > Math.abs(dx) && this.apFolder()) this.decide('ap');
+      else if (dy > T * 1.4 && dy > Math.abs(dx)) this.decide('skip');
+      else if (dx > T) this.decide('keep');
+      else if (dx < -T) this.decide('out');
+      else this.spring();
+      // Si la décision attend la catégorie, la carte revient au centre.
+      if (this.needCat && $('sw-card') === c) this.spring();
+    };
+    c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+  },
+  key(e) {
+    const k = e.key;
+    if (k === 'Escape') this.close();
+    else if (k === 'ArrowRight' || k === 'Enter') { e.preventDefault(); this.decide('keep'); }
+    else if (k === 'ArrowLeft' || k === 'x' || k === 'X') { e.preventDefault(); this.decide('out'); }
+    else if (k === 'ArrowUp') { e.preventDefault(); if (this.apFolder()) this.decide('ap'); }
+    else if (k === 'ArrowDown' || k === ' ') { e.preventDefault(); this.decide('skip'); }
+    else if (k === 'z' || k === 'Z' || k === 'Backspace') { e.preventDefault(); this.back(); }
+  },
+};
+$('sw-close').addEventListener('click', () => SW.close());
+$('sw-undo').addEventListener('click', () => SW.back());
+$('sw-out').addEventListener('click', () => SW.decide('out'));
+$('sw-keep').addEventListener('click', () => SW.decide('keep'));
+$('sw-ap').addEventListener('click', () => SW.decide('ap'));
+$('sw-skip').addEventListener('click', () => SW.decide('skip'));
+$('sw-cats').addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  SW.pickCat(Number(c.closest('[data-level]').dataset.level), c.dataset.v);
+});
+addEventListener('beforeunload', e => { if (SW.pending) { e.preventDefault(); e.returnValue = ''; } });
+// Lien direct vers le mode tri (raccourci sur l'écran d'accueil du téléphone) : …/adnfinds/?tri
+const WANT_TRI = new URLSearchParams(location.search).has('tri');
+
 // ---------- Démarrage : copie locale tout de suite, puis lecture fraîche ----------
 (async () => {
   applyDensity();
@@ -1082,8 +1333,10 @@ $('bulk-cat').addEventListener('change', async () => {
     S.hasEra = cols.has('Era'); S.hasUniverse = cols.has('Universe');
     renderAll();
     setStatus('Copie locale ' + ago(snap.at));
+    if (WANT_TRI) SW.open();
   }
-  refresh();
+  await refresh();
+  if (WANT_TRI && !SW.isOpen) SW.open();
 })();
 </script>
 </body>
