@@ -165,7 +165,7 @@ body.bulk-open .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 .sw-head .left b { font-family: var(--serif); font-weight: 400; font-size: 20px; }
 .sw-bar { height: 2px; background: var(--line); }
 .sw-bar i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .3s; }
-.sw-stage { position: relative; flex: 1; min-height: 0; display: flex; justify-content: center; padding: 12px 14px 0; overflow: hidden; }
+.sw-stage { position: relative; flex: 1 1 0; min-height: 120px; display: flex; justify-content: center; padding: 12px 14px 0; overflow: hidden; }
 .sw-card { position: relative; width: min(520px, 100%); height: 100%; min-height: 0; overflow: hidden; display: flex; flex-direction: column; background: var(--void-alt); border: 1px solid var(--line); touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; will-change: transform; }
 .sw-card.fly { transition: transform .22s ease-in, opacity .22s; }
 .sw-card.back { transition: transform .2s ease-out; }
@@ -181,10 +181,17 @@ body.bulk-open .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 .sw-tag.ap { left: 50%; transform: translateX(-50%); color: var(--accent); }
 .sw-badge { position: absolute; left: 10px; bottom: 10px; font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; padding: 3px 7px; background: var(--void); border: 1px solid var(--line-strong); }
 .sw-cats { padding: 10px 14px 0; display: grid; gap: 6px; width: min(548px, 100%); margin: 0 auto; }
-.sw-cats .row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
-.sw-cats .row::-webkit-scrollbar { display: none; }
-.sw-cats .chip { padding: 7px 13px; }
-.sw-cats.need .row:last-child .chip:not([aria-pressed="true"]) { border-color: var(--accent); color: var(--ink); }
+.sw-crumb { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); min-height: 22px; }
+.sw-crumb button { background: none; border: 0; padding: 2px 4px; color: var(--ink); font: inherit; letter-spacing: inherit; text-transform: inherit; border-bottom: 1px solid var(--line-strong); }
+.sw-crumb .ok { color: var(--ok); margin-left: auto; }
+.sw-crumb .need { color: var(--accent); margin-left: auto; }
+.sw-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.sw-grid button { position: relative; background: transparent; border: 1px solid var(--line-strong); padding: 11px 6px; font-size: 13px; color: var(--ink); text-align: center; line-height: 1.15; }
+.sw-grid button:hover { border-color: var(--accent); }
+.sw-grid button[aria-pressed="true"] { background: var(--ink); color: var(--void); border-color: var(--ink); }
+.sw-grid button i { position: absolute; top: 2px; left: 4px; font-style: normal; font-family: var(--mono); font-size: 9px; opacity: .45; }
+.sw-cats.need .sw-grid button:not([aria-pressed="true"]) { border-color: var(--accent); }
+@media (max-width: 640px) { .sw-grid { grid-template-columns: repeat(3, 1fr); } .sw-grid button { padding: 10px 4px; font-size: 12.5px; } .sw-grid button i { display: none; } }
 .sw-acts { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; padding: 12px 14px 14px; width: min(548px, 100%); margin: 0 auto; }
 .sw-acts .btn { padding: 15px 10px; font-size: 12px; }
 .sw-acts .out { border-color: color-mix(in srgb, var(--danger) 60%, transparent); color: var(--danger); }
@@ -1175,6 +1182,9 @@ const SW = {
     }
     const f = p.f;
     this.draft = { Category: f.Category || '', Subcategory: f.Subcategory || '', 'Sub-Subcategory': f['Sub-Subcategory'] || '' };
+    // Catégorie connue mais incomplète : on ouvre directement le niveau qui manque.
+    const d0 = this.draft;
+    this.level = !d0.Category || !CATS.includes(d0.Category) ? 0 : !d0.Subcategory ? 1 : (subsubsOf(d0.Category, d0.Subcategory).length && !d0['Sub-Subcategory']) ? 2 : 0;
     const st = stat(f);
     $('sw-stage').innerHTML = `
       <div class="sw-card" id="sw-card">
@@ -1193,22 +1203,37 @@ const SW = {
     // Photos suivantes chargées d'avance : pas d'attente entre deux pièces.
     this.q.slice(1, 4).forEach(x => { if (x.f.Images_Link) new Image().src = img(x.f.Images_Link, 1000); });
   },
-  renderCats() {
-    const d = this.draft, subs = d.Category ? subsOf(d.Category) : [], subsubs = d.Category && d.Subcategory ? subsubsOf(d.Category, d.Subcategory) : [];
-    const row = (lvl, items, v) => `<div class="row" data-level="${lvl}">${items.map(x => `<button class="chip" data-v="${esc(x)}" aria-pressed="${v === x}">${esc(x)}</button>`).join('')}</div>`;
-    $('sw-cats').innerHTML = row(0, CATS, d.Category) + (subs.length ? row(1, subs, d.Subcategory) : '') + (subsubs.length ? row(2, subsubs, d['Sub-Subcategory']) : '');
-    $('sw-cats').classList.toggle('need', this.needCat);
-    // Le choix en cours reste visible (rangées qui défilent sur téléphone).
-    $('sw-cats').querySelectorAll('.row').forEach(r => r.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' }));
+  // Choix de la catégorie : un niveau à la fois, tous les choix visibles en gros boutons.
+  // Le chemin proposé (classement automatique) est en haut ; chaque morceau est cliquable pour revenir.
+  // Terminer un chemin en touchant = « c'est la bonne catégorie » : la pièce est gardée et la suivante arrive.
+  levelItems(l) {
+    const d = this.draft;
+    return l === 0 ? CATS : l === 1 ? subsOf(d.Category) : subsubsOf(d.Category, d.Subcategory);
   },
+  renderCats() {
+    const d = this.draft, l = this.level;
+    const cur = [d.Category, d.Subcategory, d['Sub-Subcategory']][l];
+    const parts = [d.Category, d.Subcategory, d['Sub-Subcategory']].filter(Boolean);
+    const done = isCategorized(d);
+    const crumb = `<div class="sw-crumb"><button data-up="0">Catégorie</button>${parts.map((x, i) => `›<button data-up="${i}">${esc(x)}</button>`).join('')}
+      ${done ? '<span class="ok">✓ juste ? swipe →</span>' : '<span class="need">à choisir</span>'}</div>`;
+    const items = this.levelItems(l);
+    $('sw-cats').innerHTML = crumb + `<div class="sw-grid" data-level="${l}">${items.map((x, i) => `<button data-v="${esc(x)}" aria-pressed="${cur === x}"><i>${(i + 1) % 10}</i>${esc(x)}</button>`).join('')}</div>`;
+    $('sw-cats').classList.toggle('need', !!this.needCat);
+  },
+  goLevel(l) { this.level = Math.max(0, Math.min(2, l)); if (!this.levelItems(this.level).length) this.level = Math.max(0, this.level - 1); this.renderCats(); },
   pickCat(level, v) {
     const d = this.draft;
-    if (level === 0) Object.assign(d, { Category: v, Subcategory: '', 'Sub-Subcategory': '' });
-    if (level === 1) Object.assign(d, { Subcategory: v, 'Sub-Subcategory': '' });
+    if (level === 0) {
+      if (d.Category !== v) Object.assign(d, { Category: v, Subcategory: '', 'Sub-Subcategory': '' });
+      if (subsOf(v).length) { this.level = 1; this.renderCats(); return; }
+    }
+    if (level === 1) {
+      if (d.Subcategory !== v) Object.assign(d, { Subcategory: v, 'Sub-Subcategory': '' });
+      if (subsubsOf(d.Category, v).length) { this.level = 2; this.renderCats(); return; }
+    }
     if (level === 2) d['Sub-Subcategory'] = v;
-    const p = this.cur();
-    // Catégorie complète : la pièce part toute seule si on attendait la catégorie, ou si c'était une pièce « à classer ».
-    if (isCategorized(d) && (this.needCat || stat(p.f) !== 'todo')) { this.decide(this.needCat === 'ap' ? 'ap' : 'keep'); return; }
+    if (isCategorized(d)) { this.decide(this.needCat === 'ap' ? 'ap' : 'keep'); return; }
     this.renderCats();
   },
   catChanges(p) {
@@ -1304,7 +1329,13 @@ const SW = {
     else if (k === 'ArrowLeft' || k === 'x' || k === 'X') { e.preventDefault(); this.decide('out'); }
     else if (k === 'ArrowUp') { e.preventDefault(); if (this.apFolder()) this.decide('ap'); }
     else if (k === 'ArrowDown' || k === ' ') { e.preventDefault(); this.decide('skip'); }
-    else if (k === 'z' || k === 'Z' || k === 'Backspace') { e.preventDefault(); this.back(); }
+    else if (k === 'z' || k === 'Z') { e.preventDefault(); this.back(); }
+    else if (k === 'Backspace') { e.preventDefault(); if (this.level > 0) this.goLevel(this.level - 1); else this.back(); }
+    else if (/^[0-9]$/.test(k)) {
+      // Chiffres = boutons de catégorie (1 = premier, 0 = dixième).
+      const items = this.levelItems(this.level), v = items[(Number(k) + 9) % 10];
+      if (v) this.pickCat(this.level, v);
+    }
   },
 };
 $('sw-close').addEventListener('click', () => SW.close());
@@ -1314,7 +1345,9 @@ $('sw-keep').addEventListener('click', () => SW.decide('keep'));
 $('sw-ap').addEventListener('click', () => SW.decide('ap'));
 $('sw-skip').addEventListener('click', () => SW.decide('skip'));
 $('sw-cats').addEventListener('click', e => {
-  const c = e.target.closest('.chip'); if (!c) return;
+  const up = e.target.closest('[data-up]');
+  if (up) { SW.goLevel(Number(up.dataset.up)); return; }
+  const c = e.target.closest('.sw-grid button'); if (!c) return;
   SW.pickCat(Number(c.closest('[data-level]').dataset.level), c.dataset.v);
 });
 addEventListener('beforeunload', e => { if (SW.pending) { e.preventDefault(); e.returnValue = ''; } });
