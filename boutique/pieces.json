@@ -21,12 +21,20 @@
         "De face"
       ],
       [
-        "demo-champion-biais.jpg",
-        "À plat"
+        "demo-champion-gauche.jpg",
+        "Trois quarts gauche, volume reconstitué"
+      ],
+      [
+        "demo-champion-droite.jpg",
+        "Trois quarts droite, volume reconstitué"
       ],
       [
         "demo-champion-plie.jpg",
         "Pliée, montage à partir de la photo"
+      ],
+      [
+        "demo-champion-biais.jpg",
+        "À plat"
       ],
       [
         "demo-champion-g1.jpg",
@@ -40,7 +48,8 @@
         "demo-champion-1.jpg",
         "Photo d'origine"
       ]
-    ]
+    ],
+    "rotation": 13
   },
   {
     "ref": "demo-laughlin",
@@ -55,7 +64,7 @@
     "prix": "",
     "mesures": "",
     "description": "Souvenir du Spring Rally 2010 de Laughlin, Nevada, 28e anniversaire. Aigle sur la poitrine, motifs tribaux et têtes d'aigle sur les deux manches.",
-    "note": "Taille illisible sur la photo : il faut l'étiquette de près.",
+    "note": "Taille cachée sous le col : il faut l'étiquette de près. Reflets bleutés sous le col sur la photo : effet de l'appareil, à confirmer sur la pièce.",
     "image": "demo-laughlin.webp",
     "couleur_titre": "rouge",
     "vues": [
@@ -64,12 +73,20 @@
         "De face"
       ],
       [
-        "demo-laughlin-biais.jpg",
-        "À plat"
+        "demo-laughlin-gauche.jpg",
+        "Trois quarts gauche, volume reconstitué"
+      ],
+      [
+        "demo-laughlin-droite.jpg",
+        "Trois quarts droite, volume reconstitué"
       ],
       [
         "demo-laughlin-plie.jpg",
         "Pliée, montage à partir de la photo"
+      ],
+      [
+        "demo-laughlin-biais.jpg",
+        "À plat"
       ],
       [
         "demo-laughlin-g1.jpg",
@@ -80,9 +97,14 @@
         "Manche"
       ],
       [
+        "demo-laughlin-g3.jpg",
+        "Col et étiquette"
+      ],
+      [
         "demo-laughlin-1.jpg",
         "Photo d'origine"
       ]
-    ]
+    ],
+    "rotation": 13
   }
 ]
