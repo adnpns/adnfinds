@@ -6,7 +6,7 @@
 La première photo est détourée (outils/detourer.sh) : photos/ADN123.webp
 Toutes les photos sont gardées telles quelles, allégées, sans données GPS : photos/ADN123-1.jpg, -2.jpg...
 --detail : recadrages de la première photo, en fractions de 0 à 1.
-Les couleurs ne sont jamais retouchées : l'acheteur doit recevoir ce qu'il voit.
+Aucune retouche de couleur ici ; vues.py corrige seulement la lumière.
 """
 import argparse, json, os, subprocess, tempfile
 import numpy as np
@@ -51,7 +51,7 @@ if lot is not None and lot.sum() > .7 * (np.asarray(bord) > 0).sum():   # sinon 
     o = o.resize(src.size, Image.BICUBIC).filter(ImageFilter.GaussianBlur(max(src.size) / 500)).point(lambda v: max(0, min(255, (v - 110) * 8)))
     m = Image.fromarray(np.minimum(np.asarray(m), np.asarray(o)))
 m = m.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(.7))
-b = m.point(lambda v: 255 * (v > 40)).getbbox(); r = src.crop(b); r.putalpha(m.crop(b)); r.thumbnail((1300, 1300), Image.LANCZOS)
+b = m.point(lambda v: 255 * (v > 40)).getbbox(); r = src.crop(b); r.putalpha(m.crop(b)); r.save(os.path.join(PHOTOS, f"{a.ref}-brut.png")); r.thumbnail((1300, 1300), Image.LANCZOS)
 r.save(os.path.join(PHOTOS, f"{a.ref}.webp"), quality=86)
 x = np.asarray(r.convert("RGBA"), np.float32); vis = x[x[..., 3] > 200][:, :3]
 sat = ((vis.max(1) - vis.min(1)) / np.maximum(vis.max(1), 1)).mean()

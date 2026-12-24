@@ -45,8 +45,9 @@ dt{color:var(--soft)}dd{margin:0}
 .btn:hover{background:var(--red)}
 .lieu{color:var(--soft);font-size:15px;margin:12px 0 0}
 .note{background:#fff1ee;padding:12px 14px;font-size:15px;margin:0 0 20px}
-.vues{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
-figure{margin:0;flex:0 0 min(72%,320px);scroll-snap-align:start}
+.vues{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 12px}
+@media(min-width:860px){.vues{grid-template-columns:repeat(3,1fr);gap:28px 20px}}
+figure{margin:0}
 figure img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
 figure.o img{object-fit:contain;background:#f3f2ef}
 figcaption{font-size:14px;color:var(--soft);padding-top:6px}
@@ -98,7 +99,7 @@ function fiche(p){
     <p>${esc(p.description)}</p><dl>${lignes}</dl>
     ${p.statut==='Vendue'?'':`<a class="btn" href="https://adrienpons.com/pages/contact.html">Demander cette pièce</a>`}
     <p class="lieu">Pièce unique. À essayer en boutique, 236 rue Saint-Martin, Paris 3e.</p></div></article>
-    ${p.vues?.length?`<h2 style="margin:48px 0 14px">De plus près</h2><div class="vues" tabindex="0" aria-label="Photos de détail">${p.vues.map(([f,n])=>`<figure${/origine/.test(n)?' class="o"':''}><img loading="lazy" src="photos/${esc(f)}" alt="${esc(n)}"><figcaption>${esc(n)}</figcaption></figure>`).join('')}</div>`:''}
+    ${p.vues?.length?`<h2 style="margin:48px 0 14px">Toutes les vues</h2><div class="vues">${p.vues.map(([f,n])=>`<figure${/origine/.test(n)?' class="o"':''}><img loading="lazy" src="photos/${esc(f)}" alt="${esc(n)}"><figcaption>${esc(n)}</figcaption></figure>`).join('')}</div>`:''}
     <nav class="nav"><a href="#">Toutes les pièces</a>${P.length>1?`<a href="#${esc(s.ref)}">Suivante : ${esc(s.titre)}</a>`:''}</nav>`;
 }
 function route(){const p=P.find(p=>p.ref===location.hash.slice(1)); p?fiche(p):liste(); scrollTo(0,0)}
