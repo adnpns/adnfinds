@@ -1,0 +1,20 @@
+[
+  {
+    "ref": "demo-champion", "statut": "Brouillon",
+    "titre": "Champion", "marque": "Champion", "type": "T-shirt", "couleur": "Bleu", "taille": "XL",
+    "matiere": "", "etat": "", "prix": "", "mesures": "",
+    "description": "T-shirt bleu, petit logo sur la poitrine, bande grise à l'intérieur du col. Étiquette Champion Authentic.",
+    "note": "Zone plus claire en bas à droite : tache, décoloration ou reflet ? À regarder avant de choisir l'état.",
+    "image": "demo-champion.webp", "couleur_titre": "noir",
+    "vues": [["demo-champion-1.jpg", "Photo d'origine"]]
+  },
+  {
+    "ref": "demo-laughlin", "statut": "Brouillon",
+    "titre": "Laughlin", "marque": "River Run", "type": "T-shirt manches longues", "couleur": "Gris chiné", "taille": "",
+    "matiere": "", "etat": "", "prix": "", "mesures": "",
+    "description": "Souvenir du Spring Rally 2010 de Laughlin, Nevada, 28e anniversaire. Aigle sur la poitrine, motifs tribaux et têtes d'aigle sur les deux manches.",
+    "note": "Taille illisible sur la photo : il faut l'étiquette de près.",
+    "image": "demo-laughlin.webp", "couleur_titre": "rouge",
+    "vues": [["demo-laughlin-d1.jpg", "Poitrine"], ["demo-laughlin-d2.jpg", "Manche"], ["demo-laughlin-1.jpg", "Photo d'origine"]]
+  }
+]

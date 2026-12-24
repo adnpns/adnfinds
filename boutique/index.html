@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>ADN.Bazaar, les pièces</title>
+<meta name="claude:search" content="Catalogue de vêtements vintage avec une fiche par pièce : titre géant derrière le vêtement détouré, prix, taille, mesures, photos de détail. On parcourt la grille et on ouvre une fiche. Fond blanc, lettres rouges ou noires. Boutique, fiche produit, lookbook, friperie.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;800&display=swap">
+<style>
+/* Une seule page pour toutes les pièces : tout vient de pieces.json. Fond blanc assumé dans les deux thèmes, c'est le studio photo. */
+:root{color-scheme:light;--ink:#17150f;--soft:#6a665c;--line:#dedbd3;--red:#e8361c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+header,main,footer{max-width:1320px;margin:auto;padding-inline:clamp(16px,4vw,48px)}
+header{display:flex;justify-content:space-between;align-items:center;min-height:64px}
+header a{font-weight:800;text-decoration:none;padding-block:10px}
+header span,footer{color:var(--soft);font-size:14px}
+footer{padding-block:28px 40px;margin-top:64px;border-top:1px solid var(--line)}
+
+/* La scène : titre derrière, vêtement devant */
+.st{aspect-ratio:4/5;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:5%}
+.st svg{display:block;width:96%;overflow:visible;flex:none}
+.st text{font-family:Anton,Impact,sans-serif;font-size:100px}
+.st img{display:block;position:relative;object-fit:contain;object-position:top;flex:0 1 auto;max-width:90%;min-height:0;filter:drop-shadow(0 14px 14px rgb(0 0 0/.16))}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:32px 24px}
+.grid a{text-decoration:none;display:block}
+.grid img{transition:transform .35s}
+.grid a:hover img{transform:translateY(-6px)}
+.leg{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:10px;font-size:15px}
+.leg b{font-weight:800}
+
+.fiche{display:grid;gap:24px}
+.prix{font:400 44px/1 Anton,Impact,sans-serif;margin:10px 0 0}
+h2{font-size:22px;line-height:1.2;margin:0 0 4px;font-weight:800}
+dl{margin:22px 0;border-bottom:1px solid var(--line)}
+dl div{display:grid;grid-template-columns:7.5em 1fr;gap:12px;border-top:1px solid var(--line);padding:9px 0}
+dt{color:var(--soft)}dd{margin:0}
+.vide{color:var(--red)}
+.btn{display:flex;align-items:center;justify-content:center;min-height:52px;background:var(--ink);color:#fff;text-decoration:none;font-weight:800}
+.btn:hover{background:var(--red)}
+.lieu{color:var(--soft);font-size:15px;margin:12px 0 0}
+.note{background:#fff1ee;padding:12px 14px;font-size:15px;margin:0 0 20px}
+.vues{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+figure{margin:0;flex:0 0 min(72%,320px);scroll-snap-align:start}
+figure img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+figure.o img{object-fit:contain;background:#f3f2ef}
+figcaption{font-size:14px;color:var(--soft);padding-top:6px}
+.nav{display:flex;justify-content:space-between;gap:16px;margin-top:40px}
+.nav a{padding-block:12px;font-weight:500}
+@media(min-width:860px){.fiche{grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:56px;align-items:center}.scene .st{max-height:84vh;margin:auto}}
+@media(prefers-reduced-motion:reduce){.grid img{transition:none}}
+</style>
+</head>
+<body>
+<header><a href="#">ADN.Bazaar</a><span id="nb"></span></header>
+<main id="m"><p>Chargement des pièces…</p></main>
+<footer>236 rue Saint-Martin, Paris 3e, dans la Galerie Joseph</footer>
+<script>
+{
+const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const COUL={rouge:'#e8361c',noir:'#17150f'};
+let P=[];
+const mes=document.createElement('canvas').getContext('2d');
+// Titre ajusté à la largeur. Au-delà de 10 lettres, il passe sur deux lignes.
+function decoupe(t){
+  const m=t.toUpperCase().split(/\s+/); if(m.length<2||t.length<=10)return[m.join(' ')];
+  let best=1,b=1e9; for(let i=1;i<m.length;i++){const d=Math.abs(m.slice(0,i).join(' ').length-m.slice(i).join(' ').length); if(d<b){b=d;best=i}}
+  return[m.slice(0,best).join(' '),m.slice(best).join(' ')];
+}
+function scene(p,tag){
+  mes.font='100px Anton, Impact, sans-serif';
+  const W=360; let y=0; const L=decoupe(p.titre).map(l=>{
+    const w=mes.measureText(l).width, k=Math.min(W/w,1.55), h=88*k; const x=(W-w*k)/2; y+=h; const o=`<text transform="translate(${x} ${y}) scale(${k})">${esc(l)}</text>`; y+=7; return[o,h]});
+  y-=7; const bas=L.at(-1)[1];
+  return `<div class="st"><svg viewBox="0 0 ${W} ${y}" fill="${COUL[p.couleur_titre]||COUL.rouge}" aria-hidden="true">${L.map(l=>l[0]).join('')}</svg>
+  <img src="photos/${esc(p.image)}" alt="${esc([p.type,p.marque,p.couleur].filter(Boolean).join(', '))}" style="margin-top:${-bas/W*96*.3}%"></div>`;
+}
+const prix=p=>p.statut==='Vendue'?'Vendue':p.prix?esc(p.prix)+' €':'';
+function liste(){
+  document.title='ADN.Bazaar, les pièces';
+  $('m').innerHTML=`<div class="grid">${P.map(p=>`<a href="#${esc(p.ref)}">${scene(p)}<div class="leg"><span><b>${esc(p.titre)}</b><br>${esc(p.type)}${p.taille?', '+esc(p.taille):''}</span><span>${prix(p)||'<span class="vide">Prix ?</span>'}</span></div></a>`).join('')}</div>`;
+}
+function fiche(p){
+  document.title=p.titre+', ADN.Bazaar';
+  const br=p.statut==='Brouillon', i=P.indexOf(p), a=P[(i-1+P.length)%P.length], s=P[(i+1)%P.length];
+  const F=[['Marque','marque'],['Taille','taille'],['Mesures','mesures'],['Couleur','couleur'],['Matière','matiere'],['État','etat']];
+  // En brouillon on montre ce qui manque ; en ligne, une info vide disparaît.
+  const lignes=F.filter(([,k])=>p[k]||br).map(([n,k])=>`<div><dt>${n}</dt><dd${p[k]?'':' class="vide"'}>${esc(p[k])||'à compléter'}</dd></div>`).join('');
+  $('m').innerHTML=`<article class="fiche"><div class="scene">${scene(p)}</div><div>
+    ${br&&p.note?`<p class="note"><b>Brouillon.</b> ${esc(p.note)}</p>`:''}
+    <h1 style="font-size:22px;line-height:1.2;margin:0 0 6px">${esc(p.titre)}, ${esc(p.type.toLowerCase())}</h1>
+    <p class="prix${prix(p)?'':' vide'}">${prix(p)||'Prix ?'}</p>
+    <p>${esc(p.description)}</p><dl>${lignes}</dl>
+    ${p.statut==='Vendue'?'':`<a class="btn" href="https://adrienpons.com/pages/contact.html">Demander cette pièce</a>`}
+    <p class="lieu">Pièce unique. À essayer en boutique, 236 rue Saint-Martin, Paris 3e.</p></div></article>
+    ${p.vues?.length?`<h2 style="margin:48px 0 14px">De plus près</h2><div class="vues" tabindex="0" aria-label="Photos de détail">${p.vues.map(([f,n])=>`<figure${/origine/.test(n)?' class="o"':''}><img loading="lazy" src="photos/${esc(f)}" alt="${esc(n)}"><figcaption>${esc(n)}</figcaption></figure>`).join('')}</div>`:''}
+    <nav class="nav"><a href="#">Toutes les pièces</a>${P.length>1?`<a href="#${esc(s.ref)}">Suivante : ${esc(s.titre)}</a>`:''}</nav>`;
+}
+function route(){const p=P.find(p=>p.ref===location.hash.slice(1)); p?fiche(p):liste(); scrollTo(0,0)}
+addEventListener('hashchange',route);
+Promise.all([fetch('pieces.json').then(r=>r.json()),document.fonts.load('100px Anton').catch(()=>{})]).then(([d])=>{
+  P=d; $('nb').textContent=P.length+(P.length>1?' pièces':' pièce'); route();
+}).catch(()=>{$('m').textContent='Les pièces ne se chargent pas. Recharge la page.'});
+}
+</script>
+</body>
+</html>
