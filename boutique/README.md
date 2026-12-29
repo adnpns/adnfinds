@@ -2,11 +2,12 @@
 
 Une page (`index.html`) pour toutes les pièces. Une pièce = une entrée dans `pieces.json` + ses photos. Aucun code à toucher.
 
-1. `python3 outils/preparer.py ADN123 face.jpg dos.jpg etiquette.jpg --detail x,y,l,h` : détoure, enlève cintre et fond, allège, retire les données GPS.
-   Puis `python3 outils/vues.py ADN123 --detail Logo:x,y,l,h` : face, trois quarts, rotation, à plat, pliée, gros plans, à partir de la même photo. `--pli` évite de couper un motif. Sur cintre : `preparer.py --col-avant ... --col-arriere ...` rend au col ses vrais contours et efface la barre. Toujours regarder le résultat avant de publier.
-2. Ajouter l'entrée dans `pieces.json` (mêmes informations que l'onglet Stock de « Suivi ADN.BAZAAR »).
-3. `statut` : `Brouillon` (montre ce qui manque), `En boutique` (cache les lignes vides), `Vendue`.
+1. Détourer la vraie photo : `python3 outils/preparer.py ADN123 photo.jpg` (cintre : `--col-avant`, `--col-arriere`).
+2. Mises en scène : `outils/generateur/klein.py travaux.json` (FLUX.2 klein 4B, licence Apache, en local, gratuit, environ 3 min par image sur 4 coeurs AMX ; poids dans un dossier `hf/` à côté du script, hors dépôt).
+3. `imprime.py` remet le vrai imprimé sur l'image générée, `couleur.py` recale la teinte d'une pièce unie.
+4. Trier à l'oeil : jeter toute image qui invente un motif, une manche, un ourlet.
+5. Ajouter la pièce dans `pieces.json`. `fond` et `lettres` donnent les couleurs de la page.
 
-Règles : ne rien inventer (une info absente reste vide), corriger la lumière mais jamais un défaut, ne jamais fabriquer un dos ou une étiquette, signaler les défauts vus sur la photo dans `note`.
+Règles : ne rien inventer (info absente = vide), toujours publier la photo d'origine, toujours signaler les mises en scène IA, jamais de dos généré.
 
 Suite prévue : lire l'onglet Stock à la place de `pieces.json`.
