@@ -27,15 +27,15 @@
     "scenes": [
       [
         "demo-champion-scene1.jpg",
-        "Sur une chaise"
+        "Sur un drap, décor IA"
       ],
       [
         "demo-champion-scene2.jpg",
-        "Plié"
+        "Sur parquet, décor IA"
       ],
       [
         "demo-champion-scene3.jpg",
-        "Sur cintre"
+        "Plié, image IA"
       ]
     ],
     "details": [
@@ -54,7 +54,7 @@
     ],
     "portee": [
       "demo-champion-portee.jpg",
-      "Portée, mise en scène"
+      "Porté, image IA"
     ],
     "origine": [
       "demo-champion-1.jpg",
@@ -89,15 +89,15 @@
     "scenes": [
       [
         "demo-laughlin-scene1.jpg",
-        "Au mur"
+        "Sur une porte, décor IA"
       ],
       [
         "demo-laughlin-scene2.jpg",
-        "Sur cintre"
+        "Au mur, décor IA"
       ],
       [
         "demo-laughlin-scene3.jpg",
-        "Sur mannequin"
+        "La même de près, décor IA"
       ]
     ],
     "details": [
@@ -116,7 +116,7 @@
     ],
     "portee": [
       "demo-laughlin-portee.jpg",
-      "Portée, mise en scène"
+      "Porté, image IA"
     ],
     "origine": [
       "demo-laughlin-1.jpg",

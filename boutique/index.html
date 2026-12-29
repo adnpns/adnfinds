@@ -50,7 +50,7 @@ h2{font:400 clamp(34px,5vw,60px)/1.05 Anton,Impact,sans-serif;margin:0 0 20px;te
 figure{margin:0}figure img{display:block;width:100%;height:100%;object-fit:cover}
 figcaption{font-size:14px;color:var(--soft);padding-top:8px}
 .duo{display:grid;gap:clamp(20px,4vw,64px);align-items:center}.duo p{font-size:18px;max-width:34em}
-.mos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mos figure:first-child{grid-column:1/-1}.mos img{aspect-ratio:4/5}
+.mos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mos figure:first-child{grid-column:1/-1}.mos img{aspect-ratio:4/5;height:auto}
 .det{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.det img{aspect-ratio:1;height:auto}
 .coul{background:var(--f);color:#fff}.coul h2{color:var(--l)}.coul figcaption,.coul .petit{color:inherit}
 .vraie figure{width:fit-content;margin:auto}.vraie img{width:auto;max-width:100%;max-height:78vh;height:auto}
@@ -108,7 +108,7 @@ function fiche(p){
     ${p.statut==='Vendue'?'':'<a class="btn" href="https://adrienpons.com/pages/contact.html">Demander</a>'}</div></div>
   <section class="b"><div class="duo">${fig(p.portee)}<div><h2>${esc(p.accroche)}</h2><p>${esc(p.description)}</p>${p.porter?`<p>${esc(p.porter)}</p>`:''}</div></div></section>
   <section class="b" style="padding-top:0"><div class="mos">${p.scenes.map(fig).join('')}</div></section>
-  <section class="b coul"><div class="duo inv"><div><h2>La vraie pièce, sans mise en scène</h2><p>${esc(p.verite)}</p><p class="petit">Les autres images sont des mises en scène réalisées par IA à partir de cette photo. En cas de différence, c'est elle qui compte.</p></div><div class="vraie">${fig(p.origine)}</div></div></section>
+  <section class="b coul"><div class="duo inv"><div><h2>La vraie pièce, sans mise en scène</h2><p>${esc(p.verite)}</p><p class="petit">« Décor IA » : c'est la vraie pièce, découpée dans cette photo, seuls le décor et la lumière sont ajoutés. « Image IA » : la pièce est redessinée, et en cas de différence c'est cette photo qui compte.</p></div><div class="vraie">${fig(p.origine)}</div></div></section>
   ${p.details?.length?`<section class="b"><h2>De près</h2><div class="det">${p.details.map(fig).join('')}</div></section>`:''}
   <section class="b"${p.details?.length?' style="padding-top:0"':''}>${br&&p.note?`<p class="note"><b>Brouillon, à vérifier.</b> ${esc(p.note)}</p>`:''}<h2>Taille et mesures</h2><div class="duo"><div>${plan(/longue/.test(p.type))}</div><dl>${lignes}</dl></div>
   <p class="petit" style="margin-top:28px">Pièce unique. À essayer en boutique, 236 rue Saint-Martin, Paris 3e.</p></section>
